@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>分成计算器 | 精准比例版</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #eef2f8;
+            font-family: system-ui, 'Segoe UI', 'Helvetica Neue', 'Noto Sans', sans-serif;
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            max-width: 600px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 48px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.1);
+            padding: 24px 22px 36px;
+        }
+
+        .title {
+            font-size: 34px;
+            font-weight: 800;
+            color: #1a5d8c;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        .sub {
+            text-align: center;
+            font-size: 18px;
+            color: #5c7f9c;
+            margin-bottom: 28px;
+            border-bottom: 2px solid #dce5ec;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 6px;
+        }
+
+        .input-group {
+            margin-bottom: 28px;
+        }
+        .input-label {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1f4b6e;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .label-text {
+            background: #e9f0f7;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 22px;
+        }
+        .unit {
+            font-size: 18px;
+            font-weight: normal;
+            color: #6f8faa;
+        }
+        .input-field {
+            width: 100%;
+            font-size: 32px;
+            padding: 16px 20px;
+            font-weight: 500;
+            border: 2px solid #cbdae9;
+            border-radius: 60px;
+            background: #fefefe;
+            text-align: center;
+            font-family: monospace;
+            color: #0a2f44;
+        }
+        .input-field:focus {
+            border-color: #1a6fb0;
+            outline: none;
+            background: #fffef7;
+            box-shadow: 0 0 0 3px rgba(26, 111, 176, 0.2);
+        }
+
+        .btn {
+            font-size: 30px;
+            font-weight: 700;
+            padding: 18px 10px;
+            border-radius: 60px;
+            border: none;
+            background: #2c7cb6;
+            color: white;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #155a8a;
+            transform: translateY(-2px);
+            transition: 0.05s linear;
+            margin: 12px 0 20px;
+        }
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #155a8a;
+        }
+
+        .result-section {
+            background: #f8fafd;
+            border-radius: 44px;
+            padding: 20px 20px 24px;
+            border: 1px solid #dee6f0;
+            margin-top: 8px;
+        }
+        .result-block {
+            margin-bottom: 28px;
+            border-bottom: 2px dashed #cddae8;
+            padding-bottom: 20px;
+        }
+        .result-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .block-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f6190;
+            background: #e4edf6;
+            display: inline-block;
+            padding: 6px 24px;
+            border-radius: 40px;
+            margin-bottom: 16px;
+        }
+        .money-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 48px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .money-label {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1f4460;
+        }
+        .money-value {
+            font-size: 38px;
+            font-weight: 800;
+            font-family: monospace;
+            color: #0f3b5c;
+        }
+        .small-unit {
+            font-size: 22px;
+            font-weight: 500;
+            margin-left: 4px;
+        }
+        .percent-row {
+            display: flex;
+            gap: 20px;
+            justify-content: space-between;
+            margin: 12px 0;
+        }
+        .percent-item {
+            flex: 1;
+            text-align: center;
+            background: #eef3fc;
+            border-radius: 48px;
+            padding: 12px 8px;
+        }
+        .percent-label {
+            font-size: 20px;
+            font-weight: 500;
+            color: #3e6b8f;
+        }
+        .percent-number {
+            font-size: 38px;
+            font-weight: 800;
+            color: #1b5a8c;
+        }
+        .ratio-box {
+            background: #e2eaf3;
+            border-radius: 48px;
+            padding: 14px 18px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        .ratio-text {
+            font-size: 28px;
+            font-weight: 700;
+            color: #144d74;
+            word-break: break-all;
+        }
+        .extra-note {
+            background: #fff7e8;
+            border-left: 8px solid #f5b042;
+            border-radius: 32px;
+            padding: 12px 20px;
+            margin-top: 16px;
+        }
+        .extra-ratio {
+            font-size: 28px;
+            font-weight: 800;
+            color: #b55a1a;
+            text-align: center;
+        }
+        .info-note {
+            font-size: 18px;
+            color: #6f8aa3;
+            background: #f0f4fa;
+            padding: 12px 16px;
+            border-radius: 36px;
+            margin-top: 20px;
+            text-align: center;
+            line-height: 1.4;
+        }
+        .error-msg {
+            background: #ffe4df;
+            color: #c53a1f;
+            border-radius: 50px;
+            padding: 12px 18px;
+            font-size: 18px;
+            font-weight: 500;
+            margin-top: 15px;
+            text-align: center;
+        }
+        footer {
+            font-size: 15px;
+            text-align: center;
+            color: #8ea3b5;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="title">💰 分成计算器</div>
+    <div style="text-align: center; margin-top: -6px; margin-bottom: 8px;">
+        <span class="sub">精准比例 · 大字版</span>
+    </div>
+
+    <div class="input-group">
+        <div class="input-label">
+            <span class="label-text">📤 对方每单抽取金额</span>
+            <span class="unit">元</span>
+        </div>
+        <input type="number" id="otherFeeInput" class="input-field" placeholder="例如：37" value="37" step="1">
+    </div>
+    <div class="input-group">
+        <div class="input-label">
+            <span class="label-text">🧾 总收费金额</span>
+            <span class="unit">元</span>
+        </div>
+        <input type="number" id="totalAmountInput" class="input-field" placeholder="例如：78" value="78" step="1">
+    </div>
+
+    <button id="calcBtn" class="btn">✓ 确 定</button>
+
+    <div class="result-section" id="resultPanel">
+        <!-- 第一部分：实际分成（整数确数） -->
+        <div class="result-block">
+            <div class="block-title">📌 实际分成（整数确数）</div>
+            <div class="money-row">
+                <span class="money-label">对方分成</span>
+                <span class="money-value"><span id="otherMoneyInt">--</span><span class="small-unit">元</span></span>
+            </div>
+            <div class="money-row">
+                <span class="money-label">我方分成</span>
+                <span class="money-value"><span id="ourMoneyInt">--</span><span class="small-unit">元</span></span>
+            </div>
+            <div class="percent-row">
+                <div class="percent-item">
+                    <div class="percent-label">对方占比</div>
+                    <div class="percent-number"><span id="otherPercent">--</span>%</div>
+                </div>
+                <div class="percent-item">
+                    <div class="percent-label">我方占比</div>
+                    <div class="percent-number"><span id="ourPercent">--</span>%</div>
+                </div>
+            </div>
+            <div class="ratio-box">
+                <div class="ratio-text">⚖️ 分成比例 (对方 : 我方)    <span id="ratioInt">-- : --</span></div>
+            </div>
+        </div>
+
+        <!-- 第二部分：按比例缩放，固定我方=10元 -->
+        <div class="result-block">
+            <div class="block-title">🔟 当 我方分成 = 10元 时</div>
+            <div class="extra-note">
+                <div style="font-size: 20px; font-weight: 600; margin-bottom: 10px;">📊 按相同比例，对方分成金额</div>
+                <div style="font-size: 34px; font-weight: 800; color: #1f6d43; text-align: center; margin: 8px 0;">
+                    <span id="otherWhenMy10">--</span> <span style="font-size: 22px;">元</span>
+                </div>
+                <div style="font-size: 20px; font-weight: 500; text-align: center; margin-top: 12px;">双方分成比例</div>
+                <div class="extra-ratio" id="ratioWhenMy10">-- : 10</div>
+                <div style="font-size: 16px; color: #9b7b4c; text-align: center; margin-top: 8px;">* 基于实际分成比例等比缩放，对方金额保留两位小数</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="messageArea" class="info-note">
+        💡 提示：金额自动取整为整数元，保证实际分成均为整数确数。<br>
+        📍 下方【我方=10元】的比例根据实际分成比例等比计算。
+    </div>
+    <footer>老年关怀版 · 微信内直接使用</footer>
+</div>
+
+<script>
+    (function() {
+        const otherInput = document.getElementById('otherFeeInput');
+        const totalInput = document.getElementById('totalAmountInput');
+        const calcBtn = document.getElementById('calcBtn');
+
+        const otherMoneyIntSpan = document.getElementById('otherMoneyInt');
+        const ourMoneyIntSpan = document.getElementById('ourMoneyInt');
+        const otherPercentSpan = document.getElementById('otherPercent');
+        const ourPercentSpan = document.getElementById('ourPercent');
+        const ratioIntSpan = document.getElementById('ratioInt');
+
+        const otherWhenMy10Span = document.getElementById('otherWhenMy10');
+        const ratioWhenMy10Span = document.getElementById('ratioWhenMy10');
+        const messageArea = document.getElementById('messageArea');
+
+        function showMessage(msg, isError = false) {
+            if (!messageArea) return;
+            messageArea.innerHTML = isError ? `⚠️ ${msg}` : `💡 ${msg}`;
+            if (isError) {
+                messageArea.style.background = "#ffe0db";
+                messageArea.style.color = "#b13b22";
+            } else {
+                messageArea.style.background = "#f0f4fa";
+                messageArea.style.color = "#6f8aa3";
+            }
+        }
+
+        function resetMessageStyle() {
+            if (messageArea) {
+                messageArea.style.background = "#f0f4fa";
+                messageArea.style.color = "#6f8aa3";
+            }
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            if (b === 0) return a;
+            return gcd(b, a % b);
+        }
+
+        function formatIntRatio(otherInt, ourInt) {
+            if (otherInt === 0 && ourInt === 0) return "0 : 0";
+            if (otherInt === 0) return "0 : 1";
+            if (ourInt === 0) return "1 : 0";
+            const divisor = gcd(otherInt, ourInt);
+            return `${otherInt / divisor} : ${ourInt / divisor}`;
+        }
+
+        function getIntegerAmounts() {
+            let otherVal = parseFloat(otherInput.value);
+            let totalVal = parseFloat(totalInput.value);
+            if (isNaN(otherVal)) otherVal = 0;
+            if (isNaN(totalVal)) totalVal = 0;
+
+            let otherInt = Math.round(otherVal);
+            let totalInt = Math.round(totalVal);
+
+            let msgParts = [];
+            if (Math.abs(otherVal - otherInt) > 0.001 && !isNaN(otherVal)) {
+                msgParts.push(`对方金额已从 ${otherVal} 取整为 ${otherInt} 元`);
+            }
+            if (Math.abs(totalVal - totalInt) > 0.001 && !isNaN(totalVal)) {
+                msgParts.push(`总金额已从 ${totalVal} 取整为 ${totalInt} 元`);
+            }
+            if (msgParts.length) {
+                showMessage(msgParts.join("，") + "，确保分成整数。", false);
+            } else {
+                resetMessageStyle();
+                showMessage("金额已确认为整数元，双方分成均为整数确数。", false);
+            }
+
+            if (totalInt <= 0) {
+                return { otherInt, totalInt, valid: false, errorMsg: "总收费金额必须大于0元" };
+            }
+            if (otherInt < 0) otherInt = 0;
+            if (totalInt < 0) totalInt = 0;
+            if (otherInt > totalInt) {
+                return { otherInt, totalInt, valid: false, errorMsg: "对方分成金额不能大于总收费金额" };
+            }
+            return { otherInt, totalInt, valid: true, errorMsg: "" };
+        }
+
+        // 核心：标准整数分成展示
+        function renderStandard(otherInt, totalInt) {
+            let ourInt = totalInt - otherInt;
+            otherMoneyIntSpan.innerText = otherInt;
+            ourMoneyIntSpan.innerText = ourInt;
+
+            let otherPercent = totalInt === 0 ? 0 : (otherInt / totalInt) * 100;
+            let ourPercent = totalInt === 0 ? 0 : (ourInt / totalInt) * 100;
+            otherPercentSpan.innerText = otherPercent.toFixed(2);
+            ourPercentSpan.innerText = ourPercent.toFixed(2);
+
+            const ratioText = formatIntRatio(otherInt, ourInt);
+            ratioIntSpan.innerText = ratioText;
+
+            // 返回实际分成金额，供额外比例计算使用
+            return { otherInt, ourInt };
+        }
+
+        // 基于实际比例，固定我方=10，计算对方金额（保留两位小数）
+        function renderScaledWhenMy10(otherActual, ourActual) {
+            // 如果实际我方分成 <=0，无法按比例缩放（分母为0）
+            if (ourActual <= 0) {
+                otherWhenMy10Span.innerText = "无法计算";
+                ratioWhenMy10Span.innerText = "我方实际分成≤0，无法等比";
+                if (messageArea && !messageArea.innerHTML.includes("我方实际分成≤0")) {
+                    showMessage("注意：我方实际分成金额为0或负数，无法按比例缩放至10元。", false);
+                }
+                return;
+            }
+
+            // 缩放因子 = 10 / 我方实际分成
+            const scale = 10 / ourActual;
+            let otherScaled = otherActual * scale;
+            // 保留两位小数
+            let otherFixed = otherScaled.toFixed(2);
+            otherWhenMy10Span.innerText = otherFixed;
+
+            // 显示比例
+            ratioWhenMy10Span.innerText = `${otherFixed} : 10`;
+        }
+
+        function calculateAll() {
+            const { otherInt, totalInt, valid, errorMsg } = getIntegerAmounts();
+
+            if (!valid) {
+                showMessage(errorMsg, true);
+                otherMoneyIntSpan.innerText = "---";
+                ourMoneyIntSpan.innerText = "---";
+                otherPercentSpan.innerText = "--";
+                ourPercentSpan.innerText = "--";
+                ratioIntSpan.innerText = "-- : --";
+                otherWhenMy10Span.innerText = "--";
+                ratioWhenMy10Span.innerText = "-- : 10";
+                return;
+            }
+
+            // 标准结果
+            const { otherInt: otherActual, ourInt: ourActual } = renderStandard(otherInt, totalInt);
+            // 按比例缩放展示固定我方=10元
+            renderScaledWhenMy10(otherActual, ourActual);
+        }
+
+        calcBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            calculateAll();
+        });
+
+        otherInput.addEventListener('change', function() {
+            let v = parseFloat(this.value);
+            if (isNaN(v)) this.value = 0;
+            if (v < 0) this.value = 0;
+        });
+        totalInput.addEventListener('change', function() {
+            let v = parseFloat(this.value);
+            if (isNaN(v)) this.value = 0;
+            if (v < 0) this.value = 0;
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            calculateAll();
+        });
+    })();
+</script>
+</body>
+</html>
